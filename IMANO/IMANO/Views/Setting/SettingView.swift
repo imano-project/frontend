@@ -93,7 +93,7 @@ struct SettingView: View {
             これらのデータがサーバーに送信されたり、外部に公開されたりすることはありません。
             """
         )
-        .font(AppFonts.body)
+        .font(AppFonts.annotation)
         .foregroundStyle(.text)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 8)
