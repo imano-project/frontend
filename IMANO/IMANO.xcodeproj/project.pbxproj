@@ -6,11 +6,51 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		3316851A30BE93D1003A6923 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3316851930BE93D1003A6923 /* WidgetKit.framework */; };
+		3316851C30BE93D1003A6923 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3316851B30BE93D1003A6923 /* SwiftUI.framework */; };
+		3316852D30BE93D3003A6923 /* IMANO-WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3316851730BE93D1003A6923 /* IMANO-WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3316852B30BE93D3003A6923 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C30D291B308AECE300F6D5D9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3316851630BE93D1003A6923;
+			remoteInfo = "IMANO-WidgetExtension";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		3316852E30BE93D3003A6923 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				3316852D30BE93D3003A6923 /* IMANO-WidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		3316851730BE93D1003A6923 /* IMANO-WidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "IMANO-WidgetExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		3316851930BE93D1003A6923 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		3316851B30BE93D1003A6923 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		C30D2923308AECE300F6D5D9 /* IMANO.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IMANO.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3316853230BE93D3003A6923 /* Exceptions for "IMANO-Widget" folder in "IMANO-WidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 3316851630BE93D1003A6923 /* IMANO-WidgetExtension */;
+		};
 		C385DF89309441C4003476A4 /* Exceptions for "IMANO" folder in "IMANO" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -21,6 +61,14 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		3316851D30BE93D1003A6923 /* IMANO-Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3316853230BE93D3003A6923 /* Exceptions for "IMANO-Widget" folder in "IMANO-WidgetExtension" target */,
+			);
+			path = "IMANO-Widget";
+			sourceTree = "<group>";
+		};
 		C30D2925308AECE300F6D5D9 /* IMANO */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -32,6 +80,15 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		3316851430BE93D1003A6923 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3316851C30BE93D1003A6923 /* SwiftUI.framework in Frameworks */,
+				3316851A30BE93D1003A6923 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C30D2920308AECE300F6D5D9 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -42,10 +99,21 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3316851830BE93D1003A6923 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				3316851930BE93D1003A6923 /* WidgetKit.framework */,
+				3316851B30BE93D1003A6923 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		C30D291A308AECE300F6D5D9 = {
 			isa = PBXGroup;
 			children = (
 				C30D2925308AECE300F6D5D9 /* IMANO */,
+				3316851D30BE93D1003A6923 /* IMANO-Widget */,
+				3316851830BE93D1003A6923 /* Frameworks */,
 				C30D2924308AECE300F6D5D9 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +122,7 @@
 			isa = PBXGroup;
 			children = (
 				C30D2923308AECE300F6D5D9 /* IMANO.app */,
+				3316851730BE93D1003A6923 /* IMANO-WidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -61,6 +130,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		3316851630BE93D1003A6923 /* IMANO-WidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3316853130BE93D3003A6923 /* Build configuration list for PBXNativeTarget "IMANO-WidgetExtension" */;
+			buildPhases = (
+				3316851330BE93D1003A6923 /* Sources */,
+				3316851430BE93D1003A6923 /* Frameworks */,
+				3316851530BE93D1003A6923 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				3316851D30BE93D1003A6923 /* IMANO-Widget */,
+			);
+			name = "IMANO-WidgetExtension";
+			packageProductDependencies = (
+			);
+			productName = "IMANO-WidgetExtension";
+			productReference = 3316851730BE93D1003A6923 /* IMANO-WidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		C30D2922308AECE300F6D5D9 /* IMANO */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = C30D2930308AECE700F6D5D9 /* Build configuration list for PBXNativeTarget "IMANO" */;
@@ -68,10 +159,12 @@
 				C30D291F308AECE300F6D5D9 /* Sources */,
 				C30D2920308AECE300F6D5D9 /* Frameworks */,
 				C30D2921308AECE300F6D5D9 /* Resources */,
+				3316852E30BE93D3003A6923 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				3316852C30BE93D3003A6923 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				C30D2925308AECE300F6D5D9 /* IMANO */,
@@ -90,9 +183,12 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2600;
+				LastSwiftUpdateCheck = 2620;
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
+					3316851630BE93D1003A6923 = {
+						CreatedOnToolsVersion = 26.2;
+					};
 					C30D2922308AECE300F6D5D9 = {
 						CreatedOnToolsVersion = 26.0.1;
 					};
@@ -113,11 +209,19 @@
 			projectRoot = "";
 			targets = (
 				C30D2922308AECE300F6D5D9 /* IMANO */,
+				3316851630BE93D1003A6923 /* IMANO-WidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		3316851530BE93D1003A6923 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C30D2921308AECE300F6D5D9 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -128,6 +232,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		3316851330BE93D1003A6923 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C30D291F308AECE300F6D5D9 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -137,7 +248,77 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		3316852C30BE93D3003A6923 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3316851630BE93D1003A6923 /* IMANO-WidgetExtension */;
+			targetProxy = 3316852B30BE93D3003A6923 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		3316852F30BE93D3003A6923 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 87W7C4VKFR;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "IMANO-Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "IMANO-Widget";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.kokomeow.IMANO.IMANO-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		3316853030BE93D3003A6923 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 87W7C4VKFR;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "IMANO-Widget/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "IMANO-Widget";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.kokomeow.IMANO.IMANO-Widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		C30D292E308AECE700F6D5D9 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -334,6 +515,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		3316853130BE93D3003A6923 /* Build configuration list for PBXNativeTarget "IMANO-WidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3316852F30BE93D3003A6923 /* Debug */,
+				3316853030BE93D3003A6923 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		C30D291E308AECE300F6D5D9 /* Build configuration list for PBXProject "IMANO" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
