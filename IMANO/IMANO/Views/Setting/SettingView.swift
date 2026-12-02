@@ -6,10 +6,100 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct SettingView: View {
-    // MARK: - body
+    // MARK: - Properties
+    private let backgroundColor = Color(red: 0.98, green: 1.00, blue: 0.99)
+    private let settingItems = [
+        "通知",
+        "登録している住所の確認・編集",
+        "空き時間の判断基準",
+        "カレンダー連携",
+        "アカウント連携"
+    ]
+
+    // MARK: - Body
     var body: some View {
-        Text("SettingView")
+        VStack(spacing: 0) {
+            headerView
+            VStack(spacing: 0) {
+                ForEach(settingItems, id: \.self) { item in
+                    settingRow(title: item)
+                }
+                deviceInformationView
+                dataDescriptionView
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 24)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(backgroundColor)
     }
+
+    // MARK: - Header View
+    private var headerView: some View {
+        VStack(spacing: 0) {
+            SettingHeaderView()
+        }
+        .frame(height: 80)
+        .foregroundStyle(.black)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity)
+        .background(Color.white)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(Color(.main))
+                .frame(height: 1)
+        }
+    }
+
+    // MARK: - Setting Row
+    private func settingRow(title: String) -> some View {
+        HStack {
+            Text(title)
+                .font(AppFonts.body)
+                .foregroundStyle(.text)
+            Spacer()
+            Text(">")
+                .font(AppFonts.body)
+                .foregroundStyle(.text)
+        }
+        .frame(height: 64)
+        .contentShape(Rectangle())
+    }
+
+    // MARK: - Device Information
+    private var deviceInformationView: some View {
+        HStack {
+            Text("端末情報")
+                .font(AppFonts.body)
+                .foregroundStyle(.text)
+            Spacer()
+            Text("\(UIDevice.current.model) / iOS \(UIDevice.current.systemVersion)")
+                .font(AppFonts.body)
+                .foregroundStyle(.text)
+        }
+        .frame(height: 64)
+    }
+
+    // MARK: - Data Description
+    private var dataDescriptionView: some View {
+        Text(
+            """
+            サーバーへの送信が不要なデータは、SwiftDataを使用して端末内に保存しています。
+            これらのデータがサーバーに送信されたり、外部に公開されたりすることはありません。
+            """
+        )
+        .font(AppFonts.body)
+        .foregroundStyle(.text)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 8)
+    }
+}
+
+#Preview {
+    SettingView()
 }
