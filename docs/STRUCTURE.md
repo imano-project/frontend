@@ -9,7 +9,7 @@ AI エージェントは作業の前にこのファイルを読み、どこを�
 >
 > **担当範囲**: ここには「何がどこにあるか」だけを書く。「どう作るか」のルールは [ARCHITECTURE.md](ARCHITECTURE.md) に書く。
 
-最終更新: 2026-11-10
+最終更新: 2026-12-07
 
 ## ディレクトリ構成
 
@@ -31,9 +31,12 @@ frontend/
 │   ├── API.md                 backend とのやり取り
 │   └── decisions/             決めたことと理由の記録（ADR）
 │       ├── README.md
-│       └── 0001-record-decisions.md
+│       ├── 0001-record-decisions.md
+│       └── 0002-share-widget-data.md
 └── IMANO/
     ├── IMANO.xcodeproj/       Xcode のプロジェクト
+    ├── IMANO-Widget/          WidgetKit 拡張のソースコード
+    ├── Shared/               アプリとウィジェットの共通コード
     └── IMANO/                 アプリのソースコード
         ├── App/               アプリの起動
         │   └── IMANOApp.swift
@@ -72,7 +75,7 @@ frontend/
         │   └── Images/
         │       └── Navigation/  タブバーのアイコン
         ├── Info.plist         アプリに同梱するフォントの登録
-        └── IMANO.entitlements WeatherKit の利用許可
+        └── IMANO.entitlements WeatherKit と App Groups の利用許可
 ```
 
 ## ディレクトリの役割
@@ -86,6 +89,8 @@ frontend/
 | `docs/` | 開発用ドキュメント |
 | `docs/decisions/` | 決めたことと理由の記録（ADR）。1件1ファイル |
 | `IMANO/IMANO.xcodeproj/` | Xcode のプロジェクト。ソースのフォルダはフォルダ同期（`fileSystemSynchronizedGroups`）で取り込むので、ファイルを足しても project.pbxproj は基本的に変わらない |
+| `IMANO/IMANO-Widget/` | ホーム画面ウィジェット、コントロール、ライブアクティビティ |
+| `IMANO/Shared/` | 両ターゲットでコンパイルする予定・ルールのモデルと共有ストア |
 | `IMANO/IMANO/App/` | アプリの入口（`@main`）と、全体の設定 |
 | `IMANO/IMANO/Views/` | 画面の UI。画面ごとにフォルダを分ける |
 | `IMANO/IMANO/ViewModels/` | 画面の状態と処理（`ObservableObject`） |
@@ -107,6 +112,7 @@ frontend/
 | アプリの起動 | `App/IMANOApp.swift` | `MainTabView` を表示し、SwiftData の `ModelContainer` を用意する |
 | タブの切り替え | `Views/MainTab/MainTabView.swift`、`Views/MainTab/TabItem.swift`、`Assets.xcassets/Images/Navigation/` | ホーム・ルール・設定の 3 タブ |
 | ホーム画面 | `Views/Home/HomeView.swift`、`ViewModels/HomeViewModel.swift` | 日付・時刻、位置情報、移動状態、天気を表示する。今は値を文字で並べているだけの仮の画面 |
+| ウィジェットのデータ共有 | `IMANO/Shared/`、`Persistence/WidgetDataPublisher.swift`、`IMANO/IMANO-Widget/IMANO_Widget.swift` | アプリが保存した予定・ユーザールールを WidgetKit のタイムラインで読む |
 | 日付・時刻 | `ViewModels/DateViewModel.swift`、`Services/DateService.swift` | 日本語の日付・時刻の文字を作り、毎分 0 秒に更新する。アプリが前面に戻ったときも更新する |
 | 位置情報 | `ViewModels/LocationViewModel.swift`、`Services/LocationService.swift`、`Models/LocationInfo.swift`、`IMANO.xcodeproj/project.pbxproj`（`NSLocationWhenInUseUsageDescription`） | 使用中のみの許可を求め、起動時に 1 回取得する。100m 以上動いたときだけ値を更新する。取得に失敗したら再取得できる |
 | 移動状態 | `Services/MotionService.swift`、`Models/MovementState.swift`、`ViewModels/LocationViewModel.swift`、`IMANO.xcodeproj/project.pbxproj`（`NSMotionUsageDescription`） | 止まっている・歩き・走り・自転車・車を判定し、止まっている間は位置情報の更新を止める |
@@ -153,7 +159,14 @@ frontend/
 | `IMANO/IMANO/Persistence/Item.swift` | SwiftData のモデル。Xcode のテンプレートのまま | `App/IMANOApp.swift` |
 | `IMANO/IMANO/Designs/Fonts/AppFonts.swift` | 用途ごとのフォント（ボタン、見出し、本文、注釈）の定数 | `Designs/Fonts/Data/`、`Info.plist` |
 | `IMANO/IMANO/Info.plist` | 同梱フォントの登録（`UIAppFonts`）。ほかの項目は project.pbxproj の `INFOPLIST_KEY_*` にある | `Designs/Fonts/Data/` |
-| `IMANO/IMANO/IMANO.entitlements` | WeatherKit を使う許可 | `Services/WeatherService.swift` |
+| `IMANO/IMANO/IMANO.entitlements` | WeatherKit と App Groups の利用許可 | `Services/WeatherService.swift`、`IMANO/Shared/WidgetDataStore.swift` |
+| `IMANO/IMANO-Widget/IMANO-Widget.entitlements` | ウィジェットの App Groups の利用許可 | `IMANO/Shared/WidgetDataStore.swift` |
+| `IMANO/IMANO-Widget/IMANO_Widget.swift` | ホーム画面ウィジェットの表示とタイムライン | `IMANO/Shared/WidgetDataStore.swift` |
+| `IMANO/Shared/ScheduleDisplayItem.swift` | 予定の項目とカードサイズ | `ScheduleListView.swift` |
+| `IMANO/Shared/UserRule.swift` | ユーザールールの内容、条件、アクション | `RuleModels.swift`、`RuleView.swift` |
+| `IMANO/Shared/WidgetData.swift` | タイムラインに渡す予定とルール | `IMANO_Widget.swift` |
+| `IMANO/Shared/WidgetDataStore.swift` | App Groups 内で予定とルールの JSON を読み書きする | `WidgetData.swift` |
+| `IMANO/IMANO/Persistence/WidgetDataPublisher.swift` | 保存後にウィジェットのタイムライン更新を通知する | `HomeView.swift`、`RuleView.swift` |
 
 ## 書き方のルール
 

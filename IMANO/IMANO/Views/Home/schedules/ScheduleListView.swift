@@ -7,12 +7,7 @@
 
 import SwiftUI
 
-// MARK: - Schedule Size
-enum ScheduleCardSize {
-    case large
-    case medium
-    case small
-
+extension ScheduleCardSize {
     var height: CGFloat {
         switch self {
         case .large:
@@ -37,19 +32,7 @@ enum ScheduleCardSize {
     }
 }
 
-// MARK: - Schedule Model
-struct ScheduleDisplayItem: Identifiable {
-
-    // MARK: - Properties
-    let id: String
-    var title: String
-    var startDate: Date
-    var endDate: Date
-    var place: String
-    var type: String
-    var memo: String
-    var size: ScheduleCardSize
-
+extension ScheduleDisplayItem {
     // MARK: - Category
     var category: ScheduleCategory {
         ScheduleCategory.detect(from: title)
@@ -88,7 +71,7 @@ struct ScheduleDisplayItem: Identifiable {
 struct ScheduleListView: View {
 
     // MARK: - Properties
-    @Binding var schedules: [ScheduleDisplayItem]
+    let schedules: [ScheduleDisplayItem]
 
     let isShowingFreeTime: Bool
     var onFreeTimeTap: (FreeTimeItem) -> Void = { _ in }
