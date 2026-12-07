@@ -16,7 +16,17 @@ struct RuleView: View {
     @State private var searchText = ""
     @State private var isShowingAddRule = false
     @State private var editingRule: UserRule?
-    @State private var rules = RuleSampleData.create()
+    @State private var registeredRules = WidgetDataStore().loadRules()
+    @State private var sampleRules = RuleSampleData.create()
+
+    private var rules: [UserRule] {
+        let sampleIDs = Set(sampleRules.map(\.id))
+        let addedRules = registeredRules.filter { !sampleIDs.contains($0.id) }
+        let updatedSamples = sampleRules.map { sample in
+            registeredRules.first { $0.id == sample.id } ?? sample
+        }
+        return addedRules + updatedSamples
+    }
 
     // MARK: - Search Aliases
     private let searchAliases: [String: String] = [
@@ -159,6 +169,15 @@ struct RuleView: View {
         }
     }
 
+    private func saveRule(_ rule: UserRule) {
+        if let index = registeredRules.firstIndex(where: { $0.id == rule.id }) {
+            registeredRules[index] = rule
+        } else {
+            registeredRules.insert(rule, at: 0)
+        }
+        WidgetDataPublisher.saveRule(rule)
+    }
+
     // MARK: - Body
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -253,7 +272,7 @@ struct RuleView: View {
         // MARK: - Add Rule Sheet
         .sheet(isPresented: $isShowingAddRule) {
             AddRuleView { newRule in
-                rules.insert(newRule, at: 0)
+                saveRule(newRule)
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
@@ -262,13 +281,7 @@ struct RuleView: View {
         // MARK: - Edit Rule Sheet
         .sheet(item: $editingRule) { rule in
             AddRuleView(editingRule: rule) { updatedRule in
-                guard let index = rules.firstIndex(
-                    where: { $0.id == updatedRule.id }
-                ) else {
-                    return
-                }
-
-                rules[index] = updatedRule
+                saveRule(updatedRule)
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)

@@ -1,0 +1,25 @@
+import Foundation
+import OSLog
+import WidgetKit
+
+@MainActor
+enum WidgetDataPublisher {
+    private static let logger = Logger(subsystem: "com.kokomeow.IMANO", category: "WidgetData")
+
+    static func saveSchedule(_ schedule: ScheduleDisplayItem) {
+        save { try WidgetDataStore().saveSchedule(schedule) }
+    }
+
+    static func saveRule(_ rule: UserRule) {
+        save { try WidgetDataStore().saveRule(rule) }
+    }
+
+    private static func save(_ write: () throws -> Void) {
+        do {
+            try write()
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetDataStore.widgetKind)
+        } catch {
+            logger.error("Widget data could not be saved: \(error.localizedDescription, privacy: .private)")
+        }
+    }
+}

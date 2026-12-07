@@ -19,7 +19,12 @@ struct HomeView: View {
     @State private var isShowingFreeTime = false
     @State private var isShowingAddSchedule = false
     @State private var selectedFreeTime: FreeTimeItem?
-    @State private var schedules = ScheduleSampleData.create()
+    @State private var registeredSchedules = WidgetDataStore().loadSchedules()
+    @State private var sampleSchedules = ScheduleSampleData.create()
+
+    private var schedules: [ScheduleDisplayItem] {
+        (registeredSchedules + sampleSchedules).sorted { $0.startDate < $1.startDate }
+    }
 
     // MARK: - Body
     var body: some View {
@@ -57,7 +62,7 @@ struct HomeView: View {
                 // MARK: - Schedule List
                 VStack(spacing: 16) {
                     ScheduleListView(
-                        schedules: $schedules,
+                        schedules: schedules,
                         isShowingFreeTime: isShowingFreeTime
                     ) { freeTime in
                         selectedFreeTime = freeTime
@@ -151,9 +156,7 @@ struct HomeView: View {
 
     // MARK: - Add Schedule
     private func addSchedule(_ schedule: ScheduleDisplayItem) {
-        schedules.append(schedule)
-        schedules.sort {
-            $0.startDate < $1.startDate
-        }
+        registeredSchedules.append(schedule)
+        WidgetDataPublisher.saveSchedule(schedule)
     }
 }

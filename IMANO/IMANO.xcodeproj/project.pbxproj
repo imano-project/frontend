@@ -48,6 +48,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+				"IMANO-Widget.entitlements",
 			);
 			target = 3316851630BE93D1003A6923 /* IMANO-WidgetExtension */;
 		};
@@ -75,6 +76,11 @@
 				C385DF89309441C4003476A4 /* Exceptions for "IMANO" folder in "IMANO" target */,
 			);
 			path = IMANO;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000001 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -113,6 +119,7 @@
 			children = (
 				C30D2925308AECE300F6D5D9 /* IMANO */,
 				3316851D30BE93D1003A6923 /* IMANO-Widget */,
+				A10000000000000000000001 /* Shared */,
 				3316851830BE93D1003A6923 /* Frameworks */,
 				C30D2924308AECE300F6D5D9 /* Products */,
 			);
@@ -144,6 +151,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				3316851D30BE93D1003A6923 /* IMANO-Widget */,
+				A10000000000000000000001 /* Shared */,
 			);
 			name = "IMANO-WidgetExtension";
 			packageProductDependencies = (
@@ -168,6 +176,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				C30D2925308AECE300F6D5D9 /* IMANO */,
+				A10000000000000000000001 /* Shared */,
 			);
 			name = IMANO;
 			packageProductDependencies = (
@@ -262,6 +271,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "IMANO-Widget/IMANO-Widget.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 87W7C4VKFR;
@@ -293,6 +303,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = "IMANO-Widget/IMANO-Widget.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 87W7C4VKFR;

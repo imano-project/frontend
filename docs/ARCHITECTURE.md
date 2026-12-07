@@ -7,7 +7,7 @@ AI エージェントは、新しいコードを書く前にこのファイル�
 > 具体的なファイル名や「何がどこにあるか」は [STRUCTURE.md](STRUCTURE.md) に書く。
 > 方針を変えたときは、[decisions/](decisions/) に理由を1件書いてから、このファイルを直す。
 
-最終更新: 2026-11-10
+最終更新: 2026-12-07
 
 > チームの開発ルールは [README.md](../README.md) にある。ここではそれを AI が守りやすい形にまとめ、README に書いていない現状を「現状」として書き足す。
 > README と食い違ったら README を正とし、このファイルを直す。
@@ -31,7 +31,8 @@ AI エージェントは、新しいコードを書く前にこのファイル�
 
 - 依存は View → ViewModel → Service の向きにする。View から Service を直接呼ばない
 - Model はどの層からも使ってよい
-- README には API、Repositories、Components、Widgets、LiveActivities の層も予定として書かれているが、まだない。作るときは README の役割に従う
+- README には API、Repositories、Components の層も予定として書かれている。作るときは README の役割に従う
+- アプリ本体とウィジェット拡張は共通のモデルを使い、予定とユーザールールを App Groups で共有する。詳細は [ADR 0002](decisions/0002-share-widget-data.md) を参照する
 - 現状: 1つの画面が複数の機能を使うとき、画面の ViewModel が機能ごとの ViewModel を持ち、その値を Combine で受け取ってまとめている
 - TODO: ViewModel が別の ViewModel を持つ形をルールにするか決める
 
