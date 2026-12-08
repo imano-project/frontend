@@ -9,7 +9,7 @@ AI エージェントは作業の前にこのファイルを読み、どこを�
 >
 > **担当範囲**: ここには「何がどこにあるか」だけを書く。「どう作るか」のルールは [ARCHITECTURE.md](ARCHITECTURE.md) に書く。
 
-最終更新: 2026-12-07
+最終更新: 2026-12-08
 
 ## ディレクトリ構成
 
@@ -161,11 +161,15 @@ frontend/
 | `IMANO/IMANO/Info.plist` | 同梱フォントの登録（`UIAppFonts`）。ほかの項目は project.pbxproj の `INFOPLIST_KEY_*` にある | `Designs/Fonts/Data/` |
 | `IMANO/IMANO/IMANO.entitlements` | WeatherKit と App Groups の利用許可 | `Services/WeatherService.swift`、`IMANO/Shared/WidgetDataStore.swift` |
 | `IMANO/IMANO-Widget/IMANO-Widget.entitlements` | ウィジェットの App Groups の利用許可 | `IMANO/Shared/WidgetDataStore.swift` |
+| `IMANO/IMANO-Widget/Info.plist` | ウィジェット拡張の設定と、アプリ本体と共通のフォントの登録 | `Designs/Fonts/Data/` |
 | `IMANO/IMANO-Widget/IMANO_Widget.swift` | ホーム画面ウィジェットの表示とタイムライン | `IMANO/Shared/WidgetDataStore.swift` |
+| `IMANO/IMANO-Widget/WidgetScheduleView.swift` | 小・中サイズの予定ウィジェットと未登録・読み取り失敗時の表示 | `IMANO_Widget.swift` |
+| `IMANO/IMANO-Widget/WidgetScheduleContent.swift` | 今日の予定数、次の予定、ルールに基づく行動ヒントを組み立てる | `WidgetData.swift` |
+| `IMANO/Shared/WidgetWeather.swift` | ウィジェットに渡す取得済みの天気 | `WidgetDataStore.swift` |
 | `IMANO/Shared/ScheduleDisplayItem.swift` | 予定の項目とカードサイズ | `ScheduleListView.swift` |
 | `IMANO/Shared/UserRule.swift` | ユーザールールの内容、条件、アクション | `RuleModels.swift`、`RuleView.swift` |
 | `IMANO/Shared/WidgetData.swift` | タイムラインに渡す予定とルール | `IMANO_Widget.swift` |
-| `IMANO/Shared/WidgetDataStore.swift` | App Groups 内で予定とルールの JSON を読み書きする | `WidgetData.swift` |
+| `IMANO/Shared/WidgetDataStore.swift` | App Groups 内で予定・ルール・天気の JSON を読み書きする | `WidgetData.swift` |
 | `IMANO/IMANO/Persistence/WidgetDataPublisher.swift` | 保存後にウィジェットのタイムライン更新を通知する | `HomeView.swift`、`RuleView.swift` |
 
 ## 書き方のルール

@@ -14,6 +14,25 @@ nonisolated struct WidgetDataStore {
         self.directory = directory
     }
 
+    func loadForDisplay() throws -> WidgetData {
+        guard let directory else { throw CocoaError(.fileReadNoPermission) }
+        let schedules: [ScheduleDisplayItem] = try readFile(at: directory.appendingPathComponent(schedulesFile))
+        return WidgetData(schedules: schedules, rules: loadRules())
+    }
+
+    func loadWeather() -> WidgetWeather? {
+        guard let directory else { return nil }
+        let url = directory.appendingPathComponent("widget-weather.json")
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(WidgetWeather.self, from: data)
+    }
+
+    func saveWeather(_ weather: WidgetWeather) throws {
+        guard let directory else { throw CocoaError(.fileWriteNoPermission) }
+        let url = directory.appendingPathComponent("widget-weather.json")
+        try JSONEncoder().encode(weather).write(to: url, options: .atomic)
+    }
+
     func load() -> WidgetData {
         WidgetData(schedules: loadSchedules(), rules: loadRules())
     }

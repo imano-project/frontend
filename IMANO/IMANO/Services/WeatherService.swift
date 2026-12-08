@@ -24,7 +24,7 @@ final class WeatherService {
         }
 
         return WeatherInfo(
-            temperature: current.temperature.value,
+            temperature: current.temperature.converted(to: .celsius).value,
             condition: current.condition.description,
             symbolName: current.symbolName,
             highTemperature: today?.highTemperature.value,
