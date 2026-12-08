@@ -48,7 +48,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				"IMANO-Widget.entitlements",
 			);
 			target = 3316851630BE93D1003A6923 /* IMANO-WidgetExtension */;
 		};
@@ -70,17 +69,17 @@
 			path = "IMANO-Widget";
 			sourceTree = "<group>";
 		};
+		A10000000000000000000001 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		C30D2925308AECE300F6D5D9 /* IMANO */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				C385DF89309441C4003476A4 /* Exceptions for "IMANO" folder in "IMANO" target */,
 			);
 			path = IMANO;
-			sourceTree = "<group>";
-		};
-		A10000000000000000000001 /* Shared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -175,8 +174,8 @@
 				3316852C30BE93D3003A6923 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				C30D2925308AECE300F6D5D9 /* IMANO */,
 				A10000000000000000000001 /* Shared */,
+				C30D2925308AECE300F6D5D9 /* IMANO */,
 			);
 			name = IMANO;
 			packageProductDependencies = (
