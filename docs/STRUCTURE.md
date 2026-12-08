@@ -9,7 +9,7 @@ AI エージェントは作業の前にこのファイルを読み、どこを�
 >
 > **担当範囲**: ここには「何がどこにあるか」だけを書く。「どう作るか」のルールは [ARCHITECTURE.md](ARCHITECTURE.md) に書く。
 
-最終更新: 2026-12-07
+最終更新: 2026-12-08
 
 ## ディレクトリ構成
 
@@ -37,9 +37,17 @@ frontend/
     ├── IMANO.xcodeproj/       Xcode のプロジェクト
     ├── IMANO-Widget/          WidgetKit 拡張のソースコード
     ├── Shared/               アプリとウィジェットの共通コード
+    ├── Secrets.example.plist  公開版 mock API の設定の見本（値は空）
     └── IMANO/                 アプリのソースコード
         ├── App/               アプリの起動
         │   └── IMANOApp.swift
+        ├── API/               backend（今は mock）との通信
+        │   ├── APIClient.swift
+        │   ├── APIConfiguration.swift
+        │   ├── APIError.swift
+        │   ├── ActivityHistoryAPI.swift
+        │   └── Responses/
+        │       └── APIErrorResponse.swift
         ├── Views/             画面の UI
         │   ├── MainTab/
         │   │   ├── MainTabView.swift
@@ -49,13 +57,17 @@ frontend/
         │   ├── Rule/
         │   │   └── RuleView.swift
         │   └── Setting/
-        │       └── SettingView.swift
+        │       ├── SettingView.swift
+        │       └── SettingHeaderView.swift
         ├── ViewModels/        画面の状態と処理
         │   ├── HomeViewModel.swift
         │   ├── DateViewModel.swift
         │   ├── LocationViewModel.swift
+        │   ├── SettingViewModel.swift
         │   └── WeatherViewModel.swift
         ├── Models/            アプリ内で扱うデータ
+        │   ├── ActivityHistory.swift
+        │   ├── ActivityHistorySampleData.swift
         │   ├── LocationInfo.swift
         │   ├── MovementState.swift
         │   └── WeatherInfo.swift
@@ -92,6 +104,8 @@ frontend/
 | `IMANO/IMANO-Widget/` | ホーム画面ウィジェット、コントロール、ライブアクティビティ |
 | `IMANO/Shared/` | 両ターゲットでコンパイルする予定・ルールのモデルと共有ストア |
 | `IMANO/IMANO/App/` | アプリの入口（`@main`）と、全体の設定 |
+| `IMANO/IMANO/API/` | backend（今は mock）との通信。送り先、認証のヘッダー、エラーの読み取り |
+| `IMANO/IMANO/API/Responses/` | API から受け取る本文の型 |
 | `IMANO/IMANO/Views/` | 画面の UI。画面ごとにフォルダを分ける |
 | `IMANO/IMANO/ViewModels/` | 画面の状態と処理（`ObservableObject`） |
 | `IMANO/IMANO/Models/` | アプリ内で扱うデータの型 |
@@ -118,7 +132,8 @@ frontend/
 | 移動状態 | `Services/MotionService.swift`、`Models/MovementState.swift`、`ViewModels/LocationViewModel.swift`、`IMANO.xcodeproj/project.pbxproj`（`NSMotionUsageDescription`） | 止まっている・歩き・走り・自転車・車を判定し、止まっている間は位置情報の更新を止める |
 | 天気 | `ViewModels/WeatherViewModel.swift`、`Services/WeatherService.swift`、`Models/WeatherInfo.swift`、`IMANO.entitlements` | 位置情報が更新されたら WeatherKit で現在の天気、今日の最高・最低気温、降水確率を取る |
 | ルール画面 | `Views/Rule/RuleView.swift` | まだ中身のない仮の画面 |
-| 設定画面 | `Views/Setting/SettingView.swift` | まだ中身のない仮の画面 |
+| 設定画面 | `Views/Setting/SettingView.swift`、`Views/Setting/SettingHeaderView.swift`、`ViewModels/SettingViewModel.swift` | 設定項目の行（まだ押しても何も起きない）、行動履歴の送信（テスト）、端末情報、データの説明を並べる |
+| 行動履歴の送信 | `ViewModels/SettingViewModel.swift`、`API/ActivityHistoryAPI.swift`、`API/APIClient.swift`、`API/APIConfiguration.swift`、`Models/ActivityHistory.swift`、`Models/ActivityHistorySampleData.swift`、`IMANO/Secrets.example.plist` | 設定画面のボタンで、テスト用の行動履歴を `POST /app/activities/history` に送る。`Secrets.plist` があれば公開版の mock、なければ `localhost:4010` に送る |
 | 色とフォント | `Assets.xcassets/Colors/`、`Designs/Fonts/AppFonts.swift`、`Designs/Fonts/Data/`、`Info.plist` | 色は Asset Catalog、フォントは `AppFonts` の定数で使う。まだ画面からは使っていない |
 | ローカル保存 | `Persistence/Item.swift`、`App/IMANOApp.swift` | Xcode のテンプレートのまま。まだアプリの機能では使っていない |
 
@@ -128,7 +143,7 @@ frontend/
 |---|---|---|
 | `AGENTS.md` | AI エージェント向けの作業ガイド。ルールと、どの docs をいつ読むかの本体 | `docs/` 以下すべて |
 | `README.md` | チームの開発ルール。MVVM の設計方針、ディレクトリ構成の予定、命名、View の分割、状態管理 | `docs/ARCHITECTURE.md` |
-| `.gitignore` | Git の除外設定（macOS の `.DS_Store`、Xcode、SwiftPM、CocoaPods、Carthage、fastlane、ローカルの AI 設定、個人用のフォルダ `personal/`、秘密情報のファイル） | `.claude/settings.json`、`.codex/config.toml` |
+| `.gitignore` | Git の除外設定（macOS の `.DS_Store`、Xcode、SwiftPM、CocoaPods、Carthage、fastlane、ローカルの AI 設定、個人用のフォルダ `personal/`、秘密情報のファイル（`*.xcconfig`、`IMANO/IMANO/Secrets.plist` など）） | `.claude/settings.json`、`.codex/config.toml` |
 | `.github/pull_request_template.md` | PR の説明のテンプレート（概要、関連 Issue、変更内容、動作確認、スクリーンショット、レビューポイント） | |
 | `.claude/settings.json` | Claude Code の設定。秘密情報のファイルを読ませない deny ルールと sandbox | `.codex/config.toml` |
 | `.codex/config.toml` | Codex の設定。sandbox の中のコマンドから秘密情報のファイルを読ませない permission profile | `.claude/settings.json` |
@@ -144,7 +159,17 @@ frontend/
 | `IMANO/IMANO/Views/MainTab/TabItem.swift` | タブの種類と、タブの名前・アイコン名 | `Assets.xcassets/Images/Navigation/` |
 | `IMANO/IMANO/Views/Home/HomeView.swift` | ホーム画面。日付・時刻、位置情報、移動状態、天気を表示し、画面表示時に監視を始める | `ViewModels/HomeViewModel.swift`、`ViewModels/DateViewModel.swift` |
 | `IMANO/IMANO/Views/Rule/RuleView.swift` | ルール画面（仮） | |
-| `IMANO/IMANO/Views/Setting/SettingView.swift` | 設定画面（仮） | |
+| `IMANO/IMANO/Views/Setting/SettingView.swift` | 設定画面。設定項目の行、行動履歴の送信ボタンと結果、端末情報、データの説明 | `Views/Setting/SettingHeaderView.swift`、`ViewModels/SettingViewModel.swift` |
+| `IMANO/IMANO/Views/Setting/SettingHeaderView.swift` | 設定画面の見出し | `Views/Setting/SettingView.swift` |
+| `IMANO/IMANO/ViewModels/SettingViewModel.swift` | 設定画面の状態。行動履歴の送信中かどうか、結果、エラーを持ち、送信中は二重に送らない | `API/ActivityHistoryAPI.swift`、`Models/ActivityHistorySampleData.swift` |
+| `IMANO/IMANO/API/APIClient.swift` | JSON を POST する。Bearer と（公開版なら）Cloudflare Access のヘッダーを付け、2xx 以外はエラーの本文を読む | `API/APIConfiguration.swift`、`API/APIError.swift`、`API/Responses/APIErrorResponse.swift` |
+| `IMANO/IMANO/API/APIConfiguration.swift` | 送り先とヘッダーの値。同梱の `Secrets.plist` から読み、なければ `localhost:4010` | `IMANO/Secrets.example.plist` |
+| `IMANO/IMANO/API/APIError.swift` | 通信できない、サーバーのエラー、読めない応答の3種類のエラー | `API/APIClient.swift` |
+| `IMANO/IMANO/API/ActivityHistoryAPI.swift` | 行動履歴を JSON にして `POST /app/activities/history` に送る | `Models/ActivityHistory.swift`、`API/APIClient.swift` |
+| `IMANO/IMANO/API/Responses/APIErrorResponse.swift` | エラーの本文（`error`、`message`） | `API/APIClient.swift` |
+| `IMANO/IMANO/Models/ActivityHistory.swift` | 行動履歴、滞在・移動、座標、移動手段。日時を `+09:00` 付きで読み書きする | `API/ActivityHistoryAPI.swift` |
+| `IMANO/IMANO/Models/ActivityHistorySampleData.swift` | 送信を試すためのテスト用データ（Notion の 06:00〜12:00 の見本） | `ViewModels/SettingViewModel.swift` |
+| `IMANO/Secrets.example.plist` | 公開版 mock API の URL と Cloudflare Access の値の見本。`IMANO/IMANO/Secrets.plist` にコピーして値を書く（`Secrets.plist` は git に入らない） | `API/APIConfiguration.swift` |
 | `IMANO/IMANO/ViewModels/HomeViewModel.swift` | ホーム画面の状態。`LocationViewModel` と `WeatherViewModel` の値を Combine で受け取ってまとめ、位置情報が変わったら天気を取りにいく | `ViewModels/LocationViewModel.swift`、`ViewModels/WeatherViewModel.swift` |
 | `IMANO/IMANO/ViewModels/DateViewModel.swift` | 日付と時刻の文字を持ち、毎分 0 秒に更新する | `Services/DateService.swift` |
 | `IMANO/IMANO/ViewModels/LocationViewModel.swift` | 位置情報の許可、現在地、エラー、移動状態を持つ。移動状態に合わせて位置情報の更新を始めたり止めたりする | `Services/LocationService.swift`、`Services/MotionService.swift`、`Models/LocationInfo.swift`、`Models/MovementState.swift` |
