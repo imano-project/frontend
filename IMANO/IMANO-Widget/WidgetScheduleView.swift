@@ -26,7 +26,7 @@ struct WidgetScheduleView: View {
                 if family == .systemMedium {
                     medium(content, schedule: schedule)
                 } else {
-                    small(content, schedule: schedule)
+                    small(schedule: schedule)
                 }
             } else {
                 status
@@ -37,16 +37,15 @@ struct WidgetScheduleView: View {
 
     // MARK: - 小サイズ
 
-    private func small(_ content: WidgetScheduleContent, schedule: ScheduleDisplayItem) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            header
-                .padding(.horizontal, 11)
-            Text("今日の予定 \(content.todayCount)件")
-                .font(captionFont)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 8)
-            Spacer(minLength: 0)
-            Divider().padding(.horizontal, 8)
+    private func small(schedule: ScheduleDisplayItem) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            smallHeader
+                .padding(.horizontal, 12)
+                .padding(.bottom, 4)
+
+            Divider()
+                .padding(.horizontal, 12)
+
             // 狭い表示領域でも開始時刻の1行分の高さを先に確保する。
             Text(scheduleTime(schedule.startDate) + "〜")
                 .font(timeFont)
@@ -55,27 +54,55 @@ struct WidgetScheduleView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 11)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 2)
+
             Text(schedule.title)
                 .font(.custom("RoundedMplus1c-Medium", size: 20, relativeTo: .title3))
                 .lineLimit(1)
                 .minimumScaleFactor(0.72)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .padding(.vertical, 5)
                 .padding(.horizontal, 7)
                 .background(accentBackground)
+
             VStack(alignment: .leading, spacing: 3) {
                 placeDetail(schedule.place)
-                if let action = content.action {
-                    detail(time(action.date) + " " + action.label, icon: "clock")
-                } else {
-                    detail(schedule.memo, icon: "note.text")
-                }
+                detail(schedule.memo, icon: "square.and.pencil")
             }
-            .padding(.horizontal, 11)
+            .padding(.horizontal, 24)
+            .padding(.top, 3)
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 11)
+    }
+
+    private var smallHeader: some View {
+        HStack(alignment: .top, spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
+                let locale = Locale(identifier: "ja_JP")
+                let day = entry.date.formatted(.dateTime.month().day().locale(locale))
+                let weekday = entry.date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
+                Text(day + "（" + weekday + "）")
+                    .font(headerFont)
+                if let city = entry.weather?.city, !city.isEmpty {
+                    Text(city)
+                        .font(.custom("RoundedMplus1c-Regular", size: 9, relativeTo: .caption2))
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if let weather = entry.weather {
+                Image(systemName: weather.symbolName)
+                    .font(.system(size: 30))
+                    .frame(width: 40, height: 42, alignment: .bottom)
+                    .padding(.trailing, 5)
+                    .accessibilityLabel("天気")
+            }
+        }
+        .frame(minHeight: 42, alignment: .topLeading)
     }
 
     // MARK: - 中サイズ

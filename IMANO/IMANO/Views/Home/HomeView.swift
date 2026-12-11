@@ -119,7 +119,7 @@ struct HomeView: View {
         .onChange(of: homeViewModel.locationInfo?.longitude) { _ in
             fetchWeatherIfNeeded()
         }
-        .onChange(of: weatherViewModel.weatherInfo?.updatedAt) {
+        .onChange(of: weatherViewModel.weatherInfo) {
             if let weather = weatherViewModel.weatherInfo {
                 WidgetDataPublisher.saveWeather(weather)
             }

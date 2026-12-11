@@ -18,7 +18,8 @@ enum WidgetDataPublisher {
         let snapshot = WidgetWeather(
             temperature: weather.temperature,
             symbolName: weather.symbolName,
-            updatedAt: weather.updatedAt
+            updatedAt: weather.updatedAt,
+            city: weather.city
         )
         save { try WidgetDataStore().saveWeather(snapshot) }
     }

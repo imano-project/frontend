@@ -81,7 +81,7 @@ struct WidgetScheduleEntry: TimelineEntry {
         )
         return WidgetSnapshot(
             data: WidgetData(schedules: [schedule], rules: [rule]),
-            weather: WidgetWeather(temperature: 13, symbolName: "cloud.sun", updatedAt: date)
+            weather: WidgetWeather(temperature: 13, symbolName: "cloud.sun", updatedAt: date, city: "大阪府大阪市")
         ).entry(at: date)
     }
 }
