@@ -79,3 +79,6 @@ personal/
 *.p8
 *.p12
 *.mobileprovision
+*.xcconfig
+IMANO/IMANO/Secrets.plist
+/IMANO/Secrets.plist
