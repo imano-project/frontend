@@ -1,6 +1,6 @@
 import Foundation
 
-nonisolated struct ScheduleDisplayItem: Codable, Identifiable {
+nonisolated struct ScheduleDisplayItem: Codable, Equatable, Identifiable {
 
     // MARK: - Properties
     let id: String

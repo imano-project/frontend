@@ -1,6 +1,6 @@
 import Foundation
 
-nonisolated struct WidgetWeather: Codable {
+nonisolated struct WidgetWeather: Codable, Equatable {
     let temperature: Double
     let symbolName: String
     let updatedAt: Date

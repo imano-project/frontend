@@ -12,33 +12,7 @@ struct WidgetScheduleProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<WidgetScheduleEntry>) -> Void) {
-        let now = Date()
-        let snapshot = load()
-        // 読み込みに失敗した場合はエラーを表示し、15分後の再取得を要求する。
-        if snapshot.data == nil {
-            completion(Timeline(entries: [snapshot.entry(at: now)], policy: .after(now.addingTimeInterval(900))))
-            return
-        }
-
-        let midnight = Calendar.current.dateInterval(of: .day, for: now)?.end
-            ?? now.addingTimeInterval(86_400)
-        func upcoming(_ date: Date) -> Bool { date > now && date < midnight }
-        // 日付が変わるまでは、予定の開始・終了と天気の有効期限に表示を切り替える。
-        let schedules = snapshot.data?.schedules ?? []
-        var dates = Set(schedules.flatMap { [$0.startDate, $0.endDate] }.filter(upcoming))
-        if let expiry = snapshot.weather?.expiresAt, upcoming(expiry) {
-            dates.insert(expiry)
-        }
-        dates.insert(now)
-        // 各ヒントの時刻に再評価し、次に表示できるヒントがあれば切り替える。
-        for date in dates.sorted() {
-            var next = snapshot.entry(at: date).content?.action?.date
-            while let actionDate = next, upcoming(actionDate), dates.insert(actionDate).inserted {
-                next = snapshot.entry(at: actionDate).content?.action?.date
-            }
-        }
-
-        completion(Timeline(entries: dates.sorted().map(snapshot.entry(at:)), policy: .after(midnight)))
+        completion(load().timeline(from: .now))
     }
 
     private func load() -> WidgetSnapshot {
@@ -48,14 +22,56 @@ struct WidgetScheduleProvider: TimelineProvider {
 }
 
 /// 一度読み取った共有データを使い、時刻ごとの表示内容を作る。
-private struct WidgetSnapshot {
+struct WidgetSnapshot {
     let data: WidgetData?
     let weather: WidgetWeather?
 
-    func entry(at date: Date) -> WidgetScheduleEntry {
+    func timeline(from now: Date, calendar: Calendar = .current) -> Timeline<WidgetScheduleEntry> {
+        let current = entry(at: now, calendar: calendar)
+        // データの読み取り失敗時はエラー表示で再試行を待つ。
+        guard let data else {
+            return Timeline(entries: [current], policy: .after(now.addingTimeInterval(15 * 60)))
+        }
+
+        let midnight = calendar.dateInterval(of: .day, for: now)?.end ?? now.addingTimeInterval(86_400)
+        let nextMidnight = calendar.dateInterval(of: .day, for: midnight)?.end
+            ?? midnight.addingTimeInterval(86_400)
+        func upcoming(_ date: Date) -> Bool { date > now && date < nextMidnight }
+
+        // 日付変更時に再取得を要求し、遅れた場合に備えて翌日分も渡しておく。
+        var dates = Set(data.schedules.flatMap { [$0.startDate, $0.endDate] }.filter(upcoming))
+        dates.insert(now)
+        dates.insert(midnight)
+        if let expiry = weather?.expiresAt, upcoming(expiry) {
+            dates.insert(expiry)
+        }
+
+        // ヒントの時刻が過ぎたら、次に表示できるヒントを評価する。
+        for date in dates.sorted() {
+            var hintDate = entry(at: date, calendar: calendar).content?.action?.date
+            while let date = hintDate, upcoming(date), dates.insert(date).inserted {
+                hintDate = entry(at: date, calendar: calendar).content?.action?.date
+            }
+        }
+
+        // 表示内容に変化がない予定の開始・終了では更新しない。
+        var entries = [current]
+        for date in dates.sorted().dropFirst() {
+            let candidate = entry(at: date, calendar: calendar)
+            guard let previous = entries.last else { continue }
+            if !calendar.isDate(previous.date, inSameDayAs: date)
+                || previous.content != candidate.content
+                || previous.weather != candidate.weather {
+                entries.append(candidate)
+            }
+        }
+        return Timeline(entries: entries, policy: .after(midnight))
+    }
+
+    func entry(at date: Date, calendar: Calendar = .current) -> WidgetScheduleEntry {
         WidgetScheduleEntry(
             date: date,
-            content: data.map { WidgetScheduleContent(data: $0, at: date) },
+            content: data.map { WidgetScheduleContent(data: $0, at: date, calendar: calendar) },
             weather: weather.flatMap { date < $0.expiresAt ? $0 : nil }
         )
     }
