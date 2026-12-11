@@ -10,6 +10,8 @@
 		3316851A30BE93D1003A6923 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3316851930BE93D1003A6923 /* WidgetKit.framework */; };
 		3316851C30BE93D1003A6923 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3316851B30BE93D1003A6923 /* SwiftUI.framework */; };
 		3316852D30BE93D3003A6923 /* IMANO-WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3316851730BE93D1003A6923 /* IMANO-WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C3F62E2130CB88930044E1F2 /* Secrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = C3F62E2030CB88930044E1F2 /* Secrets.plist */; };
+		C3F62E2230CB88930044E1F2 /* Secrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = C3F62E2030CB88930044E1F2 /* Secrets.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,6 +43,7 @@
 		3316851930BE93D1003A6923 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		3316851B30BE93D1003A6923 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		C30D2923308AECE300F6D5D9 /* IMANO.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IMANO.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C3F62E2030CB88930044E1F2 /* Secrets.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Secrets.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -48,7 +51,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				"IMANO-Widget.entitlements",
 			);
 			target = 3316851630BE93D1003A6923 /* IMANO-WidgetExtension */;
 		};
@@ -70,17 +72,17 @@
 			path = "IMANO-Widget";
 			sourceTree = "<group>";
 		};
+		A10000000000000000000001 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		C30D2925308AECE300F6D5D9 /* IMANO */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				C385DF89309441C4003476A4 /* Exceptions for "IMANO" folder in "IMANO" target */,
 			);
 			path = IMANO;
-			sourceTree = "<group>";
-		};
-		A10000000000000000000001 /* Shared */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -117,6 +119,7 @@
 		C30D291A308AECE300F6D5D9 = {
 			isa = PBXGroup;
 			children = (
+				C3F62E2030CB88930044E1F2 /* Secrets.plist */,
 				C30D2925308AECE300F6D5D9 /* IMANO */,
 				3316851D30BE93D1003A6923 /* IMANO-Widget */,
 				A10000000000000000000001 /* Shared */,
@@ -175,8 +178,8 @@
 				3316852C30BE93D3003A6923 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				C30D2925308AECE300F6D5D9 /* IMANO */,
 				A10000000000000000000001 /* Shared */,
+				C30D2925308AECE300F6D5D9 /* IMANO */,
 			);
 			name = IMANO;
 			packageProductDependencies = (
@@ -228,6 +231,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C3F62E2230CB88930044E1F2 /* Secrets.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -235,6 +239,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C3F62E2130CB88930044E1F2 /* Secrets.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

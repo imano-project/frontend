@@ -13,7 +13,7 @@ struct ActivityHistoryAPI {
 
     // MARK: - Properties
     private let client: APIClient
-    private let path = "/app/activities/history"
+    private let path = "/app/requests"
 
     // MARK: - Initializer
     init(client: APIClient = APIClient()) {
