@@ -10,6 +10,8 @@
 		3316851A30BE93D1003A6923 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3316851930BE93D1003A6923 /* WidgetKit.framework */; };
 		3316851C30BE93D1003A6923 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3316851B30BE93D1003A6923 /* SwiftUI.framework */; };
 		3316852D30BE93D3003A6923 /* IMANO-WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3316851730BE93D1003A6923 /* IMANO-WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10100000000000000000011 /* MPLUSRounded1c-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10100000000000000000001 /* MPLUSRounded1c-Regular.ttf */; };
+		A10100000000000000000012 /* MPLUSRounded1c-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A10100000000000000000002 /* MPLUSRounded1c-Medium.ttf */; };
 		C3F62E2130CB88930044E1F2 /* Secrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = C3F62E2030CB88930044E1F2 /* Secrets.plist */; };
 		C3F62E2230CB88930044E1F2 /* Secrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = C3F62E2030CB88930044E1F2 /* Secrets.plist */; };
 /* End PBXBuildFile section */
@@ -43,6 +45,8 @@
 		3316851930BE93D1003A6923 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		3316851B30BE93D1003A6923 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 		C30D2923308AECE300F6D5D9 /* IMANO.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IMANO.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10100000000000000000001 /* MPLUSRounded1c-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "MPLUSRounded1c-Regular.ttf"; path = "IMANO/Designs/Fonts/Data/MPLUSRounded1c-Regular.ttf"; sourceTree = SOURCE_ROOT; };
+		A10100000000000000000002 /* MPLUSRounded1c-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; name = "MPLUSRounded1c-Medium.ttf"; path = "IMANO/Designs/Fonts/Data/MPLUSRounded1c-Medium.ttf"; sourceTree = SOURCE_ROOT; };
 		C3F62E2030CB88930044E1F2 /* Secrets.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Secrets.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -123,6 +127,8 @@
 				C30D2925308AECE300F6D5D9 /* IMANO */,
 				3316851D30BE93D1003A6923 /* IMANO-Widget */,
 				A10000000000000000000001 /* Shared */,
+				A10100000000000000000001 /* MPLUSRounded1c-Regular.ttf */,
+				A10100000000000000000002 /* MPLUSRounded1c-Medium.ttf */,
 				3316851830BE93D1003A6923 /* Frameworks */,
 				C30D2924308AECE300F6D5D9 /* Products */,
 			);
@@ -231,6 +237,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10100000000000000000012 /* MPLUSRounded1c-Medium.ttf in Resources */,
+				A10100000000000000000011 /* MPLUSRounded1c-Regular.ttf in Resources */,
 				C3F62E2230CB88930044E1F2 /* Secrets.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

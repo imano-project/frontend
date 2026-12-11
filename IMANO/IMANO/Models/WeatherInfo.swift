@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct WeatherInfo {
+struct WeatherInfo: Equatable {
 
     // MARK: - Properties
     let temperature: Double
@@ -17,4 +17,5 @@ struct WeatherInfo {
     let lowTemperature: Double?
     let precipitationChance: Double?
     let updatedAt: Date
+    let city: String?
 }
