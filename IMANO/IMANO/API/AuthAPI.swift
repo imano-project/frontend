@@ -10,7 +10,7 @@ import Foundation
 // MARK: - Auth API
 final class AuthAPI {
     // MARK: - Properties
-    private let baseURL = " https://imano-mock-api.yohhhhhh.com/healthz"
+    private let baseURL = " https://imano-mock-api.yohhhhhh.com"
     // MARK: - Register User
     func register() async throws -> User {
         guard let url = URL(

@@ -9,16 +9,20 @@ import Foundation
 import Security
 
 // MARK: - Keychain Service
+
 final class KeychainService {
 
     // MARK: - Properties
+
     private let service = "com.imano.auth"
-    private let account = "authToken"
+    private let account = "authUser"
 
-    // MARK: - Save Token
-    func save(token: String) throws {
+    // MARK: - Save User
 
-        let data = Data(token.utf8)
+    func saveUser(_ user: User) throws {
+
+        let encoder = JSONEncoder()
+        let data = try encoder.encode(user)
 
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -32,7 +36,6 @@ final class KeychainService {
         // 既存データを削除
         SecItemDelete(query as CFDictionary)
 
-        // 新しいトークンを保存
         let status = SecItemAdd(
             query as CFDictionary,
             nil
@@ -44,14 +47,15 @@ final class KeychainService {
                 code: Int(status),
                 userInfo: [
                     NSLocalizedDescriptionKey:
-                        "トークンの保存に失敗しました"
+                        "ユーザー情報の保存に失敗しました"
                 ]
             )
         }
     }
 
-    // MARK: - Load Token
-    func load() throws -> String? {
+    // MARK: - Load User
+
+    func loadUser() throws -> User? {
 
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -73,42 +77,17 @@ final class KeychainService {
         }
 
         guard status == errSecSuccess,
-              let data = result as? Data,
-              let token = String(data: data, encoding: .utf8) else {
+              let data = result as? Data else {
             throw NSError(
                 domain: "KeychainService",
                 code: Int(status),
                 userInfo: [
                     NSLocalizedDescriptionKey:
-                        "トークンの取得に失敗しました"
+                        "ユーザー情報の取得に失敗しました"
                 ]
             )
         }
 
-        return token
-    }
-
-    // MARK: - Delete Token
-    func delete() throws {
-
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account
-        ]
-
-        let status = SecItemDelete(query as CFDictionary)
-
-        guard status == errSecSuccess ||
-                status == errSecItemNotFound else {
-            throw NSError(
-                domain: "KeychainService",
-                code: Int(status),
-                userInfo: [
-                    NSLocalizedDescriptionKey:
-                        "トークンの削除に失敗しました"
-                ]
-            )
-        }
+        return try JSONDecoder().decode(User.self, from: data)
     }
 }
