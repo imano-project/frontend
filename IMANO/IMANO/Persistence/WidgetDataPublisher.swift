@@ -14,6 +14,16 @@ enum WidgetDataPublisher {
         save { try WidgetDataStore().saveRule(rule) }
     }
 
+    static func saveWeather(_ weather: WeatherInfo) {
+        let snapshot = WidgetWeather(
+            temperature: weather.temperature,
+            symbolName: weather.symbolName,
+            updatedAt: weather.updatedAt,
+            city: weather.city
+        )
+        save { try WidgetDataStore().saveWeather(snapshot) }
+    }
+
     private static func save(_ write: () throws -> Void) {
         do {
             try write()
