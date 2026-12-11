@@ -104,11 +104,18 @@ struct WidgetScheduleEntry: TimelineEntry {
 
 private struct WidgetScheduleRootView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var colorScheme
     let entry: WidgetScheduleEntry
 
     var body: some View {
         WidgetScheduleView(entry: entry, family: family)
-            .containerBackground(for: .widget) { Color(uiColor: .systemBackground) }
+            .containerBackground(for: .widget) {
+                if colorScheme == .dark {
+                    Color(uiColor: .systemBackground)
+                } else {
+                    Color(red: 0.97, green: 0.99, blue: 0.98)
+                }
+            }
     }
 }
 
