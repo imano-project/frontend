@@ -1,14 +1,14 @@
 import Foundation
 
 /// タイムラインの各時刻に表示する予定と行動ヒントを選ぶ。
-struct WidgetScheduleContent {
+struct WidgetScheduleContent: Equatable {
     let todayTitles: [String]
     var todayCount: Int { todayTitles.count }
     let schedule: ScheduleDisplayItem?
     let isOngoing: Bool
     let action: Action?
 
-    struct Action {
+    struct Action: Equatable {
         let label: String
         let date: Date
     }

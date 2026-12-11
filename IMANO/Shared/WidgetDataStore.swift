@@ -17,7 +17,8 @@ nonisolated struct WidgetDataStore {
     func loadForDisplay() throws -> WidgetData {
         guard let directory else { throw CocoaError(.fileReadNoPermission) }
         let schedules: [ScheduleDisplayItem] = try readFile(at: directory.appendingPathComponent(schedulesFile))
-        return WidgetData(schedules: schedules, rules: loadRules())
+        let rules: [UserRule] = try readFile(at: directory.appendingPathComponent(rulesFile))
+        return WidgetData(schedules: schedules, rules: rules)
     }
 
     func loadWeather() -> WidgetWeather? {
@@ -27,10 +28,13 @@ nonisolated struct WidgetDataStore {
         return try? JSONDecoder().decode(WidgetWeather.self, from: data)
     }
 
-    func saveWeather(_ weather: WidgetWeather) throws {
+    @discardableResult
+    func saveWeather(_ weather: WidgetWeather) throws -> Bool {
         guard let directory else { throw CocoaError(.fileWriteNoPermission) }
         let url = directory.appendingPathComponent("widget-weather.json")
+        guard weather != loadWeather() else { return false }
         try JSONEncoder().encode(weather).write(to: url, options: .atomic)
+        return true
     }
 
     func load() -> WidgetData {
@@ -45,11 +49,13 @@ nonisolated struct WidgetDataStore {
         loadFile(rulesFile)
     }
 
-    func saveSchedule(_ schedule: ScheduleDisplayItem) throws {
+    @discardableResult
+    func saveSchedule(_ schedule: ScheduleDisplayItem) throws -> Bool {
         try upsert(schedule, in: schedulesFile)
     }
 
-    func saveRule(_ rule: UserRule) throws {
+    @discardableResult
+    func saveRule(_ rule: UserRule) throws -> Bool {
         try upsert(rule, in: rulesFile)
     }
 
@@ -67,17 +73,19 @@ nonisolated struct WidgetDataStore {
         }
     }
 
-    private func upsert<Item: Codable & Identifiable>(_ item: Item, in name: String) throws {
+    private func upsert<Item: Codable & Equatable & Identifiable>(_ item: Item, in name: String) throws -> Bool {
         guard let directory else { throw CocoaError(.fileWriteNoPermission) }
         let url = directory.appendingPathComponent(name)
         var items: [Item] = try readFile(at: url)
 
         if let index = items.firstIndex(where: { $0.id == item.id }) {
+            guard items[index] != item else { return false }
             items[index] = item
         } else {
             items.insert(item, at: 0)
         }
 
         try JSONEncoder().encode(items).write(to: url, options: .atomic)
+        return true
     }
 }

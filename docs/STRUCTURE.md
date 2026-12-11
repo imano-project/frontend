@@ -195,7 +195,7 @@ frontend/
 | `IMANO/Shared/UserRule.swift` | ユーザールールの内容、条件、アクション | `RuleModels.swift`、`RuleView.swift` |
 | `IMANO/Shared/WidgetData.swift` | タイムラインに渡す予定とルール | `IMANO_Widget.swift` |
 | `IMANO/Shared/WidgetDataStore.swift` | App Groups 内で予定・ルール・天気の JSON を読み書きする | `WidgetData.swift` |
-| `IMANO/IMANO/Persistence/WidgetDataPublisher.swift` | 保存後にウィジェットのタイムライン更新を通知する | `HomeView.swift`、`RuleView.swift` |
+| `IMANO/IMANO/Persistence/WidgetDataPublisher.swift` | 共有データが変わった場合に保存し、ウィジェットのタイムライン更新を通知する | `HomeView.swift`、`RuleView.swift` |
 
 ## 書き方のルール
 
