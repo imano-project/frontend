@@ -11,6 +11,7 @@ struct WidgetScheduleContent: Equatable {
     struct Action: Equatable {
         let label: String
         let date: Date
+        let isDeparture: Bool
     }
 
     init(data: WidgetData, at date: Date, calendar: Calendar = .current) {
@@ -64,7 +65,7 @@ struct WidgetScheduleContent: Equatable {
             // 開始時刻から指定分数を引き、これから実行できるヒントだけを残す。
             let actionDate = schedule.startDate.addingTimeInterval(-Double(minutes) * 60)
             guard actionDate > date else { return nil }
-            return Action(label: label, date: actionDate)
+            return Action(label: label, date: actionDate, isDeparture: rule.type == "departure_notification")
         }.min { $0.date < $1.date } // 条件に合うヒントのうち、時刻が最も近いものを表示する。
     }
 }

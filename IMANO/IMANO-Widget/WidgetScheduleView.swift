@@ -20,6 +20,12 @@ struct WidgetScheduleView: View {
             : Color(red: 0.76, green: 0.94, blue: 0.87)
     }
 
+    private var panelTextColor: Color {
+        colorScheme == .dark
+            ? Color(red: 0.74, green: 0.89, blue: 0.83)
+            : Color(red: 0.18, green: 0.34, blue: 0.28)
+    }
+
     var body: some View {
         Group {
             if let content = entry.content, let schedule = content.schedule {
@@ -33,6 +39,13 @@ struct WidgetScheduleView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay {
+            RoundedRectangle(cornerRadius: 24)
+                .strokeBorder(.primary.opacity(0.38), style: StrokeStyle(lineWidth: 0.75, dash: [5, 4]))
+                .padding(4)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 
     // MARK: - 小サイズ
@@ -68,10 +81,10 @@ struct WidgetScheduleView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 placeDetail(schedule.place)
-                detail(schedule.memo, icon: "square.and.pencil")
+                detail(schedule.memo, icon: "note.text")
             }
             .padding(.horizontal, 24)
-            .padding(.top, 3)
+            .padding(.top, 4)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 11)
@@ -80,10 +93,7 @@ struct WidgetScheduleView: View {
     private var smallHeader: some View {
         HStack(alignment: .top, spacing: 6) {
             VStack(alignment: .leading, spacing: 2) {
-                let locale = Locale(identifier: "ja_JP")
-                let day = entry.date.formatted(.dateTime.month().day().locale(locale))
-                let weekday = entry.date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
-                Text(day + "（" + weekday + "）")
+                Text(dateLabel)
                     .font(headerFont)
                 if let city = entry.weather?.city, !city.isEmpty {
                     Text(city)
@@ -109,68 +119,59 @@ struct WidgetScheduleView: View {
 
     private func medium(_ content: WidgetScheduleContent, schedule: ScheduleDisplayItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 12) {
                 header
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("今日の予定 \(content.todayCount)件")
-                        .font(titleFont)
-                        .layoutPriority(1)
-                    if !content.todayTitles.isEmpty {
-                        Text(content.todayTitles.joined(separator: "・"))
-                            .font(captionFont)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                Text(content.todayCount > 0 ? "今日は充実した1日" : "今日の予定はありません")
+                    .font(titleFont)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .padding(.leading, 20)
             }
-            .padding(.horizontal, 15)
-            .padding(.vertical, 10)
-            VStack {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        sectionLabel(content.isOngoing ? "進行中の予定" : "次の予定")
-                        HStack(alignment: .top, spacing: 5) {
-                            Text(scheduleTime(schedule.startDate))
-                                .font(timeFont)
-                                .layoutPriority(1)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(schedule.title)
-                                    .font(titleFont)
-                                placeDetail(schedule.place)
-                            }
+            .padding(.horizontal, 14)
+            .padding(.top, 11)
+            .padding(.bottom, 13)
+            .frame(minHeight: 69, alignment: .topLeading)
+
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    sectionLabel(content.isOngoing ? "進行中の予定" : "次の予定")
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(scheduleTime(schedule.startDate))
+                            .font(timeFont)
+                            .layoutPriority(1)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(schedule.title)
+                                .font(titleFont)
+                            placeDetail(schedule.place)
                         }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.72)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.72)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                if let action = content.action {
+                    VStack(alignment: .leading, spacing: 3) {
+                        sectionLabel(action.isDeparture ? "移動予定" : "行動ヒント")
+                        Text(time(action.date) + " " + (action.isDeparture ? "出発" : action.label))
+                            .font(timeFont)
+                            .foregroundStyle(panelTextColor)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .padding(.leading, 8)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    if let action = content.action {
-                        VStack(alignment: .leading, spacing: 4) {
-                            sectionLabel("行動ヒント")
-                            HStack{
-                                Text(time(action.date))
-                                    .font(timeFont)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
-                                Text(action.label)
-                                    .font(timeFont)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    } else if !schedule.memo.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            sectionLabel("メモ")
-                            detail(schedule.memo, icon: "note.text")
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else if !schedule.memo.isEmpty {
+                    VStack(alignment: .leading, spacing: 3) {
+                        sectionLabel("メモ")
+                        detail(schedule.memo, icon: "note.text")
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(.horizontal, 15)
-            .padding(.vertical, 8)
-            .frame(maxHeight: .infinity, alignment: .top)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 9)
+            .frame(maxHeight: .infinity, alignment: .topLeading)
             .background(accentBackground)
         }
     }
@@ -205,9 +206,7 @@ struct WidgetScheduleView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            Text(entry.date.formatted(
-                .dateTime.month().day().weekday(.abbreviated).locale(Locale(identifier: "ja_JP"))
-            ))
+            Text(dateLabel)
             .lineLimit(1)
             .minimumScaleFactor(0.75)
             Spacer(minLength: 2)
@@ -225,10 +224,17 @@ struct WidgetScheduleView: View {
         .font(headerFont)
     }
 
+    private var dateLabel: String {
+        let locale = Locale(identifier: "ja_JP")
+        let day = entry.date.formatted(.dateTime.month().day().locale(locale))
+        let weekday = entry.date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
+        return day + "（" + weekday + "）"
+    }
+
     private func sectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(captionFont)
-            .foregroundStyle(.secondary)
+            .font(.custom("RoundedMplus1c-Regular", size: 9, relativeTo: .caption2))
+            .foregroundStyle(panelTextColor)
     }
 
     private func placeDetail(_ place: String) -> some View {
