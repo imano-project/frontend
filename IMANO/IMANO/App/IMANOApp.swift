@@ -31,6 +31,12 @@ struct IMANOApp: App {
     // MARK: - Properties
     @State private var isShowingSetup = false
 
+    // MARK: - Initializer
+    init() {
+        // iOS に裏で起こされたときは画面が作られないので、ここで始める
+        ActivityRecordingService.shared.start()
+    }
+
     // MARK: - Body
     var body: some Scene {
         WindowGroup {

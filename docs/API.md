@@ -6,9 +6,9 @@ backend は別のリポジトリなので、AI エージェントからは中身
 > API の形が変わったときは、同じコミットでこのファイルも更新する。backend 側の変更とも合わせる。
 > ここに書いていないエンドポイントやフィールドは、使う前に確認する。
 
-最終更新: 2026-12-08
+最終更新: 2026-12-16
 
-> **現状（2026-12-08）**: 通信するのは、設定画面のテスト用ボタンから mock に行動履歴を送る1本だけ。中身は固定のテスト用データ（`ActivityHistorySampleData`）。本物の backend の受け口はまだ無い（imano-project/backend#2）。天気は backend ではなく、Apple の WeatherKit から端末で直接取っている。
+> **現状（2026-12-16）**: 通信するのは、端末で記録した行動履歴を mock に送る1本だけ。記録のしかたは [ADR 0003](decisions/0003-record-activity-history.md)。本物の backend の受け口はまだ無い（imano-project/backend#2）。天気は backend ではなく、Apple の WeatherKit から端末で直接取っている。
 
 ## 基本
 
@@ -18,7 +18,8 @@ backend は別のリポジトリなので、AI エージェントからは中身
   - `Secrets.plist` は `IMANO/Secrets.example.plist` をコピーして作る
 - 本番の URL: TODO
 - 仕様書: mock の OpenAPI（[imano-project/mock](https://github.com/imano-project/mock) の `openapi/`）を正とする
-- mock は受け取った本文を保存せず、形もトークンも確かめない。200 が返っても「届いた」ことしか分からない。本文の中身は `POST /app/requests`（受け取った JSON を保存する確認用の窓口）に送って確かめる
+- 今の送り先は、mock の確認用の窓口 `POST /app/requests`。受け取った JSON を mock の `data/requests/` に保存するので、あとで中身を確かめられる。項目や型は確かめない
+- 本来の送り先 `POST /app/activities/history` は、mock では本文を保存せず 200 だけを返す。backend の受け口ができたら、`ActivityHistoryAPI` の `path` をこちらに戻す
 
 ## 認証
 
@@ -30,7 +31,7 @@ backend は別のリポジトリなので、AI エージェントからは中身
 
 | メソッド | パス | 用途 | リクエスト | レスポンス |
 |---|---|---|---|---|
-| POST | `/app/activities/history` | 行動履歴を送る（予定では 0 時から 6 時間ごと。今は設定画面のボタンだけ） | `ActivityHistory`（JSON） | 200、本文なし（mock は `text/plain` を付けることがあるので、2xx なら本文を読まない） |
+| POST | `/app/requests`（本来は `/app/activities/history`） | 行動履歴を送る（0・6・12・18時の区切りが終わったあと、アプリが動いたとき。設定画面のボタンでも送れる） | `ActivityHistory`（JSON） | 201 と保存した ID。2xx なら成功とし、本文は読まない |
 
 ## モデル
 
@@ -62,6 +63,10 @@ backend は別のリポジトリなので、AI エージェントからは中身
 | `transportMode` | 文字列 | ○ | `walking` / `running` / `cycling` / `automotive` / `unknown` |
 
 - 日時は端末のタイムゾーン付きの ISO 8601（例: `2026-11-20T06:00:00+09:00`）。`JSONEncoder` の `.iso8601` は UTC の `Z` で書くので使わず、`ActivityHistory.makeEncoder()` / `makeDecoder()` を使う
+- アプリは `label` を付けない（Notion の項目の表に無く、場所の名前もまだ判定していない）。`userId` は、ログインができるまで固定の `user_001`
+- 同じ `historyId` を2回以上送ることがある。設定画面のボタンで途中まで送った区切りは、終わったあとに全体をもう一度送る。送信の成功を受け取れなかったときも送り直す
+- 記録が途切れた時間は `activities` に入らない
+- いつ動いたかの手がかりが無いときは、滞在のすぐ次に別の場所の滞在が来る（間に移動が入らない）ことがある
 - 形は Notion の「テストデータ取得」の見本に合わせている。backend 側で形が決まったら合わせ直す
 
 ## エラー
@@ -72,7 +77,7 @@ backend は別のリポジトリなので、AI エージェントからは中身
   - `server`: 2xx 以外が返った。ステータスと、読めれば `APIErrorResponse` を持つ。画面には `message` を出す
   - `invalidResponse`: HTTP の応答として読めない
 - mock では `Prefer: code=500` ヘッダーを付けるとエラーを返させられる
-- 送れなかったときの再送は、まだ作っていない（TODO）
+- 送れなかった行動履歴は端末に残し、15分以上あけて、アプリが動いているときに送り直す。2xx が返ったら端末から消す
 
 ## 書き方のルール
 

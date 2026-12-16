@@ -74,7 +74,7 @@ struct SettingView: View {
     }
 
     // MARK: - Activity History Send
-    /// テスト用の行動履歴を backend（今は mock）に送る
+    /// 記録中の行動履歴を backend（今は mock）に送る
     private var activityHistorySendView: some View {
         VStack(alignment: .leading, spacing: 4) {
             Button {

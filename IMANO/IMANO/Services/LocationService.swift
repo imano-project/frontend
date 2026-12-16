@@ -13,20 +13,30 @@ final class LocationService: NSObject {
     var onLocationUpdate: ((CLLocation) -> Void)?
     var onAuthorizationChange: ((CLAuthorizationStatus) -> Void)?
     var onLocationError: ((Error) -> Void)?
+    /// startMonitoringExit で見張っている場所のまわりを出たら知らせる
+    var onRegionExit: (() -> Void)?
     private let locationManager = CLLocationManager()
+    private let exitRegionIdentifier = "stay-exit"
     
     // MARK: - Initializer
-    override init() {
+    init(
+        desiredAccuracy: CLLocationAccuracy = kCLLocationAccuracyHundredMeters,
+        distanceFilter: CLLocationDistance = 100
+    ) {
         super.init()
         locationManager.delegate = self
-        locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
-        locationManager.distanceFilter = 100
+        locationManager.desiredAccuracy = desiredAccuracy
+        locationManager.distanceFilter = distanceFilter
     }
 }
 
 extension LocationService {
     func requestPermission() {
         locationManager.requestWhenInUseAuthorization()
+    }
+    
+    func requestAlwaysPermission() {
+        locationManager.requestAlwaysAuthorization()
     }
     
     func requestLocation() {
@@ -39,6 +49,39 @@ extension LocationService {
     
     func stopUpdatingLocation() {
         locationManager.stopUpdatingLocation()
+    }
+    
+    /// アプリを閉じている間も位置の更新を受け取る。Info.plist の UIBackgroundModes に location が要る
+    func enableBackgroundUpdates() {
+        locationManager.allowsBackgroundLocationUpdates = true
+        locationManager.pausesLocationUpdatesAutomatically = false
+    }
+    
+    /// 大きく動いたとき（約500m）に知らせる。iOS に止められたアプリも起こしてもらえる
+    func startMonitoringSignificantChanges() {
+        guard CLLocationManager.significantLocationChangeMonitoringAvailable() else { return }
+        locationManager.startMonitoringSignificantLocationChanges()
+    }
+    
+    func startMonitoringExit(
+        from center: CLLocationCoordinate2D,
+        radius: CLLocationDistance
+    ) {
+        let region = CLCircularRegion(
+            center: center,
+            radius: radius,
+            identifier: exitRegionIdentifier
+        )
+        region.notifyOnEntry = false
+        region.notifyOnExit = true
+        locationManager.startMonitoring(for: region)
+    }
+    
+    func stopMonitoringExit() {
+        for region in locationManager.monitoredRegions
+        where region.identifier == exitRegionIdentifier {
+            locationManager.stopMonitoring(for: region)
+        }
     }
 }
 // MARK: - CLLocationManagerDelegate
@@ -62,5 +105,13 @@ extension LocationService: CLLocationManagerDelegate {
         didFailWithError error: Error
     ) {
         onLocationError?(error)
+    }
+    
+    func locationManager(
+        _ manager: CLLocationManager,
+        didExitRegion region: CLRegion
+    ) {
+        guard region.identifier == exitRegionIdentifier else { return }
+        onRegionExit?()
     }
 }
