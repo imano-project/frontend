@@ -59,7 +59,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
-				Secrets.plist,
 			);
 			target = C30D2922308AECE300F6D5D9 /* IMANO */;
 		};
