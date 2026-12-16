@@ -10,6 +10,7 @@ import UIKit
 
 struct SettingView: View {
     // MARK: - Properties
+    @StateObject private var settingViewModel = SettingViewModel()
     private let backgroundColor = Color(red: 0.98, green: 1.00, blue: 0.99)
     private let settingItems = [
         "通知",
@@ -27,6 +28,7 @@ struct SettingView: View {
                 ForEach(settingItems, id: \.self) { item in
                     settingRow(title: item)
                 }
+                activityHistorySendView
                 deviceInformationView
                 dataDescriptionView
             }
@@ -69,6 +71,45 @@ struct SettingView: View {
         }
         .frame(height: 64)
         .contentShape(Rectangle())
+    }
+
+    // MARK: - Activity History Send
+    /// テスト用の行動履歴を backend（今は mock）に送る
+    private var activityHistorySendView: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                settingViewModel.sendActivityHistory()
+            } label: {
+                HStack {
+                    Text("行動履歴を送信（テスト）")
+                        .font(AppFonts.body)
+                        .foregroundStyle(.text)
+                    Spacer()
+                    if settingViewModel.isSendingActivityHistory {
+                        ProgressView()
+                    } else {
+                        Text(">")
+                            .font(AppFonts.body)
+                            .foregroundStyle(.text)
+                    }
+                }
+                .frame(height: 64)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(settingViewModel.isSendingActivityHistory)
+
+            if let message = settingViewModel.sendResultMessage {
+                Text(message)
+                    .font(AppFonts.annotation)
+                    .foregroundStyle(.text)
+            }
+            if let message = settingViewModel.sendErrorMessage {
+                Text(message)
+                    .font(AppFonts.annotation)
+                    .foregroundStyle(.red)
+            }
+        }
     }
 
     // MARK: - Device Information

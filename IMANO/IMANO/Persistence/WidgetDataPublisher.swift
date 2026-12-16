@@ -14,9 +14,19 @@ enum WidgetDataPublisher {
         save { try WidgetDataStore().saveRule(rule) }
     }
 
-    private static func save(_ write: () throws -> Void) {
+    static func saveWeather(_ weather: WeatherInfo) {
+        let snapshot = WidgetWeather(
+            temperature: weather.temperature,
+            symbolName: weather.symbolName,
+            updatedAt: weather.updatedAt,
+            city: weather.city
+        )
+        save { try WidgetDataStore().saveWeather(snapshot) }
+    }
+
+    private static func save(_ write: () throws -> Bool) {
         do {
-            try write()
+            guard try write() else { return }
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetDataStore.widgetKind)
         } catch {
             logger.error("Widget data could not be saved: \(error.localizedDescription, privacy: .private)")

@@ -1,6 +1,6 @@
 import Foundation
 
-nonisolated struct UserRule: Codable, Identifiable {
+nonisolated struct UserRule: Codable, Equatable, Identifiable {
     let id: String
     let name: String
     let memo: String?
@@ -10,12 +10,12 @@ nonisolated struct UserRule: Codable, Identifiable {
     let action: RuleAction
 }
 
-nonisolated struct RuleCondition: Codable {
+nonisolated struct RuleCondition: Codable, Equatable {
     let placeId: String?
     let keywords: [String]?
 }
 
-nonisolated struct RuleAction: Codable {
+nonisolated struct RuleAction: Codable, Equatable {
     let minutes: Int?
     let minutesBefore: Int?
 }

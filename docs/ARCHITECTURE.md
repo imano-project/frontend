@@ -7,7 +7,7 @@ AI エージェントは、新しいコードを書く前にこのファイル�
 > 具体的なファイル名や「何がどこにあるか」は [STRUCTURE.md](STRUCTURE.md) に書く。
 > 方針を変えたときは、[decisions/](decisions/) に理由を1件書いてから、このファイルを直す。
 
-最終更新: 2026-12-07
+最終更新: 2026-12-08
 
 > チームの開発ルールは [README.md](../README.md) にある。ここではそれを AI が守りやすい形にまとめ、README に書いていない現状を「現状」として書き足す。
 > README と食い違ったら README を正とし、このファイルを直す。
@@ -40,7 +40,10 @@ AI エージェントは、新しいコードを書く前にこのファイル�
 
 - 現状: Service が OS から値を受け取る → ViewModel の `@Published` の値を変える → View が描き直す
 - 現状: Service から ViewModel へは、クロージャ（位置情報、モーション）か async/await（天気）で値を渡している
-- TODO: backend との通信をどの層が担当するか（README では ViewModel が API の処理を呼ぶ。API の中身は [API.md](API.md)）
+- backend との通信は `API/` に置き、ViewModel から async/await で呼ぶ（README の「API：サーバーとの通信処理をまとめる」「ViewModel：API 通信を呼び出す」に従う）。View は API を直接呼ばない
+  - `APIClient` が送り先・ヘッダー・エラーの読み取りをまとめ、エンドポイントごとの型（例: `ActivityHistoryAPI`）がパスと本文の JSON を持つ
+  - 失敗は `APIError` で投げ、ViewModel が画面に出す文字列に変える
+  - やり取りする中身は [API.md](API.md)
 
 ## 状態管理
 
