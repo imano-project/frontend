@@ -15,15 +15,19 @@ struct APIClient {
     // MARK: - Properties
     private let configuration: APIConfiguration
     private let session: URLSession
+    private let accessToken: String?
 
     // MARK: - Initializer
     init(
         configuration: APIConfiguration = .load(),
-        session: URLSession = .shared
+        session: URLSession = .shared,
+        accessToken: String? = nil
     ) {
         self.configuration = configuration
         self.session = session
+        self.accessToken = accessToken
     }
+
 
     // MARK: - Post
     /// 2xx なら成功。レスポンス本文は使用しない。
@@ -63,19 +67,16 @@ struct APIClient {
         )
         request.httpMethod = method
         request.httpBody = body
-
         if !body.isEmpty {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-
-        if requiresAuth {
+        if requiresAuth, let accessToken {
             request.setValue(
-                "Bearer \(APIConfiguration.accessToken)",
+                "Bearer \(accessToken)",
                 forHTTPHeaderField: "Authorization"
             )
         }
-
         if let clientId = configuration.accessClientId,
            let clientSecret = configuration.accessClientSecret {
             request.setValue(clientId, forHTTPHeaderField: "CF-Access-Client-Id")
