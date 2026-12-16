@@ -6,30 +6,13 @@
 //
 
 import SwiftUI
-import SwiftData
 
+// MARK: - IMANO App
 @main
 struct IMANOApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(
-            schema: schema,
-            isStoredInMemoryOnly: false
-        )
-        do {
-            return try ModelContainer(
-                for: schema,
-                configurations: [modelConfiguration]
-            )
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
 
     // MARK: - Properties
-    @State private var isShowingSetup = false
+    @StateObject private var authService = AuthService()
 
     // MARK: - Initializer
     init() {
@@ -40,8 +23,10 @@ struct IMANOApp: App {
     // MARK: - Body
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView(authService: authService)
+                .task {
+                    await authService.initialize()
+                }
         }
-        .modelContainer(sharedModelContainer)
     }
 }
