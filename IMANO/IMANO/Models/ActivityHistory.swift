@@ -10,6 +10,9 @@ import Foundation
 // MARK: - Activity History
 /// 6時間ごとに区切った行動履歴。backend に送る JSON の形と同じ
 nonisolated struct ActivityHistory: Codable, Equatable {
+    /// ログインがまだ無いので、固定の ID を使う
+    static let temporaryUserId = "user_001"
+
     let historyId: String
     let userId: String
     let startAt: Date
@@ -88,7 +91,7 @@ nonisolated enum TransportMode: String, Codable {
 }
 
 // MARK: - JSON
-extension ActivityHistory {
+nonisolated extension ActivityHistory {
     /// 日時を端末のタイムゾーン付き（例: 2026-11-20T06:00:00+09:00）で書く。
     /// JSONEncoder の .iso8601 は UTC（末尾が Z）で書くので使わない
     static func makeEncoder() -> JSONEncoder {

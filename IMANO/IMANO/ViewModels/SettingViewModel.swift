@@ -16,24 +16,24 @@ final class SettingViewModel: ObservableObject {
     @Published private(set) var sendResultMessage: String?
     @Published private(set) var sendErrorMessage: String?
 
-    private let activityHistoryAPI = ActivityHistoryAPI()
+    private let activityRecordingService = ActivityRecordingService.shared
 
     // MARK: - Send Activity History
-    /// テスト用の行動履歴を backend（今は mock）に送る。送信中は二重に送らない
+    /// 記録中の行動履歴を、6時間の区切りを待たずに backend（今は mock）に送る。
+    /// 送信中は二重に送らない
     func sendActivityHistory() {
         guard !isSendingActivityHistory else { return }
         sendResultMessage = nil
         sendErrorMessage = nil
-        guard let history = ActivityHistorySampleData.create() else {
-            sendErrorMessage = "テスト用データを読み込めませんでした"
-            return
-        }
         isSendingActivityHistory = true
         Task { [weak self] in
             guard let self else { return }
             do {
-                try await activityHistoryAPI.send(history)
-                sendResultMessage = "送信しました"
+                if let history = try await activityRecordingService.sendNow() {
+                    sendResultMessage = "送信しました（滞在と移動 \(history.activities.count)件）"
+                } else {
+                    sendErrorMessage = "まだ記録がありません。位置情報の許可を確認してください"
+                }
             } catch {
                 sendErrorMessage = error.localizedDescription
             }

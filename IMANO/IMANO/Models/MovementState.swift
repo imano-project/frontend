@@ -7,7 +7,7 @@
 
 import CoreMotion
 
-enum MovementState {
+nonisolated enum MovementState: String, Codable {
     case stationary
     case walking
     case running
@@ -39,6 +39,22 @@ enum MovementState {
             return true
         case .stationary, .unknown:
             return false
+        }
+    }
+
+    /// 行動履歴の移動手段。止まっているときと判定できないときは nil
+    var transportMode: TransportMode? {
+        switch self {
+        case .walking:
+            return .walking
+        case .running:
+            return .running
+        case .cycling:
+            return .cycling
+        case .automotive:
+            return .automotive
+        case .stationary, .unknown:
+            return nil
         }
     }
 }

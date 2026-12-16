@@ -10,12 +10,16 @@ import CoreMotion
 final class MotionService {
     
     // MARK: - Properties
-    var onActivityUpdate: ((MovementState) -> Void)?
+    /// 移動状態と、その状態が始まった時刻を知らせる
+    var onActivityUpdate: ((MovementState, Date) -> Void)?
+    static var isAvailable: Bool {
+        CMMotionActivityManager.isActivityAvailable()
+    }
     private let activityManager = CMMotionActivityManager()
     
     // MARK: - Methods
     func startMonitoring() {
-        guard CMMotionActivityManager.isActivityAvailable() else {
+        guard Self.isAvailable else {
             return
         }
         activityManager.startActivityUpdates(to: .main) { [weak self] activity in
@@ -23,7 +27,7 @@ final class MotionService {
                 return
             }
             let state = MovementState(activity: activity)
-            self?.onActivityUpdate?(state)
+            self?.onActivityUpdate?(state, activity.startDate)
         }
     }
     

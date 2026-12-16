@@ -8,7 +8,8 @@
 import Foundation
 
 // MARK: - Activity History API
-/// POST /app/activities/history に行動履歴を送る
+/// 行動履歴を送る。今は、受け取った JSON を保存する mock の確認用の窓口（/app/requests）に送る。
+/// 本来の送り先は /app/activities/history
 struct ActivityHistoryAPI {
 
     // MARK: - Properties

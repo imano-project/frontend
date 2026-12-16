@@ -94,7 +94,7 @@ private extension LocationViewModel {
     }
 
     func setupMotionService() {
-        motionService.onActivityUpdate = { [weak self] state in
+        motionService.onActivityUpdate = { [weak self] state, _ in
             guard let self else { return }
             DispatchQueue.main.async {
                 self.movementState = state
