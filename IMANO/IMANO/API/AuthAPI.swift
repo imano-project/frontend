@@ -22,8 +22,9 @@ struct AuthAPI {
     func register() async throws -> User {
 
         let data = try await apiClient.postForData(
-            path: "/app/user/register",
-            body: Data()
+            path: "/app/auth/register",
+            body: Data(),
+            requiresAuth: false
         )
 
         let decoder = JSONDecoder()

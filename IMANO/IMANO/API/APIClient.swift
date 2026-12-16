@@ -37,12 +37,16 @@ struct APIClient {
 
     // MARK: - Post For Data
     /// 2xx なら成功。レスポンス本文の Data を返す。
-    func postForData(path: String, body: Data) async throws -> Data {
-
+    func postForData(
+        path: String,
+        body: Data,
+        requiresAuth: Bool = true
+    ) async throws -> Data {
         return try await performRequest(
             path: path,
             method: "POST",
-            body: body
+            body: body,
+            requiresAuth: requiresAuth
         )
     }
 
@@ -51,35 +55,31 @@ struct APIClient {
     private func performRequest(
         path: String,
         method: String,
-        body: Data
+        body: Data,
+        requiresAuth: Bool = true
     ) async throws -> Data {
         var request = URLRequest(
             url: configuration.baseURL.appending(path: path)
         )
         request.httpMethod = method
         request.httpBody = body
-        request.setValue(
-            "application/json",
-            forHTTPHeaderField: "Content-Type"
-        )
-        request.setValue(
-            "application/json",
-            forHTTPHeaderField: "Accept"
-        )
-        request.setValue(
-            "Bearer \(APIConfiguration.accessToken)",
-            forHTTPHeaderField: "Authorization"
-        )
+
+        if !body.isEmpty {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+
+        if requiresAuth {
+            request.setValue(
+                "Bearer \(APIConfiguration.accessToken)",
+                forHTTPHeaderField: "Authorization"
+            )
+        }
+
         if let clientId = configuration.accessClientId,
            let clientSecret = configuration.accessClientSecret {
-            request.setValue(
-                clientId,
-                forHTTPHeaderField: "CF-Access-Client-Id"
-            )
-            request.setValue(
-                clientSecret,
-                forHTTPHeaderField: "CF-Access-Client-Secret"
-            )
+            request.setValue(clientId, forHTTPHeaderField: "CF-Access-Client-Id")
+            request.setValue(clientSecret, forHTTPHeaderField: "CF-Access-Client-Secret")
         }
 
         // MARK: - API Request
@@ -90,15 +90,15 @@ struct APIClient {
         } catch {
             throw APIError.network(error)
         }
+
         // MARK: - Response Check
         guard let httpResponse = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
         }
         guard (200..<300).contains(httpResponse.statusCode) else {
-            let errorResponse = try? JSONDecoder().decode(
-                APIErrorResponse.self,
-                from: data
-            )
+            print("HTTP Status:", httpResponse.statusCode)
+            print("Response Body:", String(data: data, encoding: .utf8) ?? "読み取り不可")
+            let errorResponse = try? JSONDecoder().decode(APIErrorResponse.self, from: data)
             throw APIError.server(
                 statusCode: httpResponse.statusCode,
                 response: errorResponse
