@@ -9,7 +9,7 @@ import Foundation
 
 // MARK: - API Client
 /// backend（今は mock）に JSON を送る。
-/// 認証のヘッダーと、エラーの読み取りをここにまとめる
+/// 認証のヘッダーと、エラーの読み取りをここにまとめる。
 struct APIClient {
 
     // MARK: - Properties
@@ -26,24 +26,63 @@ struct APIClient {
     }
 
     // MARK: - Post
-    /// 2xx なら成功。本文は読まない（mock は本文なしで返す）
+    /// 2xx なら成功。レスポンス本文は使用しない。
     func post(path: String, body: Data) async throws {
+        _ = try await performRequest(
+            path: path,
+            method: "POST",
+            body: body
+        )
+    }
+
+    // MARK: - Post For Data
+    /// 2xx なら成功。レスポンス本文の Data を返す。
+    func postForData(path: String, body: Data) async throws -> Data {
+
+        return try await performRequest(
+            path: path,
+            method: "POST",
+            body: body
+        )
+    }
+
+    // MARK: - Perform Request
+    /// 共通の通信・認証・エラー処理
+    private func performRequest(
+        path: String,
+        method: String,
+        body: Data
+    ) async throws -> Data {
         var request = URLRequest(
             url: configuration.baseURL.appending(path: path)
         )
-        request.httpMethod = "POST"
+        request.httpMethod = method
         request.httpBody = body
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(
+            "application/json",
+            forHTTPHeaderField: "Content-Type"
+        )
+        request.setValue(
+            "application/json",
+            forHTTPHeaderField: "Accept"
+        )
         request.setValue(
             "Bearer \(APIConfiguration.accessToken)",
             forHTTPHeaderField: "Authorization"
         )
         if let clientId = configuration.accessClientId,
            let clientSecret = configuration.accessClientSecret {
-            request.setValue(clientId, forHTTPHeaderField: "CF-Access-Client-Id")
-            request.setValue(clientSecret, forHTTPHeaderField: "CF-Access-Client-Secret")
+            request.setValue(
+                clientId,
+                forHTTPHeaderField: "CF-Access-Client-Id"
+            )
+            request.setValue(
+                clientSecret,
+                forHTTPHeaderField: "CF-Access-Client-Secret"
+            )
         }
 
+        // MARK: - API Request
         let data: Data
         let response: URLResponse
         do {
@@ -51,7 +90,7 @@ struct APIClient {
         } catch {
             throw APIError.network(error)
         }
-
+        // MARK: - Response Check
         guard let httpResponse = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
         }
@@ -65,5 +104,6 @@ struct APIClient {
                 response: errorResponse
             )
         }
+        return data
     }
 }
